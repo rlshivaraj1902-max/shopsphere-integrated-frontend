@@ -46,11 +46,34 @@ export const productApi = {
   list(params = {}) {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== "")
-        query.set(key, value);
+      if (value === undefined || value === null || value === "") return;
+      if (Array.isArray(value)) {
+        value.forEach((item) => {
+          if (item !== undefined && item !== null && item !== "")
+            query.append(key, String(item));
+        });
+        return;
+      }
+      query.set(key, String(value));
     });
     const suffix = query.toString() ? `?${query}` : "";
     return request(`/products${suffix}`);
+  },
+  search(params = {}) {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value === undefined || value === null || value === "") return;
+      if (Array.isArray(value)) {
+        value.forEach((item) => {
+          if (item !== undefined && item !== null && item !== "")
+            query.append(key, String(item));
+        });
+        return;
+      }
+      query.set(key, String(value));
+    });
+    const suffix = query.toString() ? `?${query}` : "";
+    return request(`/products/search${suffix}`);
   },
   get(id) {
     return request(`/products/${id}`);

@@ -19,9 +19,9 @@ export default function Product() {
 
       try {
         const [productResponse, categoryResponse] = await Promise.all([
-          productApi.list({
+          productApi.search({
             ...(search.trim() ? { search: search.trim() } : {}),
-            ...(category !== "all" ? { category_id: category } : {}),
+            ...(category !== "all" ? { categoryId: category } : {}),
           }),
           categoryApi.list(),
         ]);
