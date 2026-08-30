@@ -8,6 +8,23 @@ body {
   font-family: Arial, sans-serif;
 }
 
+.cart-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(17, 24, 39, 0.96);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+  z-index: 9999;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
 .navbar {
   display: flex;
   justify-content: space-between;

@@ -9,7 +9,15 @@ export default function Product() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState("");
   const { addToCart } = useCart();
+
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = setTimeout(() => setToast(""), 2200);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     let isMounted = true;
@@ -57,14 +65,19 @@ export default function Product() {
   const handleAdd = async (product) => {
     try {
       await addToCart(product);
-      alert("Product added to cart");
+      setToast("Product added to cart");
     } catch (error) {
-      alert(error.message);
+      setToast(error.message || "Unable to add product to cart");
     }
   };
 
   return (
     <main>
+      {toast && (
+        <div className="cart-toast" aria-live="polite">
+          {toast}
+        </div>
+      )}
       <div className="page-heading">
         <h1>Products</h1>
         <p>Products loaded from the ShopSphere backend.</p>
