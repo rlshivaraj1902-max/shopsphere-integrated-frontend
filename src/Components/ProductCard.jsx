@@ -1,8 +1,9 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
 const ProductCard = memo(function ProductCard({ product, addToCart }) {
-  const imageUrl = product.image || product.image_url || product.photo || product.photo_url;
-  
+  const imageUrl =
+    product.image || product.image_url || product.photo || product.photo_url;
+
   return (
     <div className="product-card">
       <Link to={`/product/${product.id}`} className="product-image-container">
