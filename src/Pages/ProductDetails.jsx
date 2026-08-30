@@ -1,45 +1,54 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { categoryApi } from "../Services/api";
+import { categoryApi, productApi } from "../Services/api";
 import { useCart } from "../Context/CartContext";
-import Products from "../Data/Products";
 
 export default function ProductDetails() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [categoryName, setCategoryName] = useState("");
+  const [error, setError] = useState("");
   const { addToCart } = useCart();
 
   useEffect(() => {
-    // Get product from local data
-    const foundProduct = Products.find((p) => p.id === Number(id));
-    if (foundProduct) {
-      setProduct(foundProduct);
+    let isMounted = true;
 
-      // Fetch category name
-      categoryApi
-        .list()
-        .then((categories) => {
-          const found = categories.find(
-            (item) => item.id === foundProduct.category_id,
+    const fetchProduct = async () => {
+      setError("");
+      try {
+        const productData = await productApi.get(id);
+        if (!isMounted) return;
+
+        setProduct(productData);
+
+        try {
+          const categories = await categoryApi.list();
+          const normalizedCategories = Array.isArray(categories)
+            ? categories
+            : categories?.items || categories?.categories || [];
+          const foundCategory = normalizedCategories.find(
+            (item) => String(item.id) === String(productData.category_id),
           );
-          setCategoryName(found?.name || "");
-        })
-        .catch(() => {
-          // Use default category names if API fails
-          const defaultCategories = {
-            1: "Electronics",
-            2: "Fashion",
-            3: "Home & Living",
-            4: "Sports",
-            5: "Books",
-            6: "Beauty",
-            7: "Groceries",
-          };
-          setCategoryName(defaultCategories[foundProduct.category_id] || "");
-        });
-    }
+          if (isMounted) setCategoryName(foundCategory?.name || "");
+        } catch {
+          if (isMounted) setCategoryName("");
+        }
+      } catch (fetchError) {
+        if (!isMounted) return;
+        console.error("Failed to load product details:", fetchError);
+        setProduct(null);
+        setError("Product not found or could not be loaded.");
+      }
+    };
+
+    fetchProduct();
+
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
+
+  if (error) return <div className="page-message">{error}</div>;
   if (!product) return <div className="page-message">Loading product...</div>;
 
   const imageUrl =
@@ -53,6 +62,7 @@ export default function ProductDetails() {
       alert(error.message);
     }
   };
+
   return (
     <main className="product-details">
       <div className="product-image-container product-image-container-large">

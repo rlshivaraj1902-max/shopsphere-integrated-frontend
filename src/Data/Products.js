@@ -25,7 +25,7 @@ const Products = [
   },
   {
     id: 3,
-    category_id: 1,
+    category_id: 10,
     name: "Bluetooth Speaker",
     description:
       "Portable wireless speaker delivering rich bass, room-filling sound, and a 12-hour battery for weekend adventures.",

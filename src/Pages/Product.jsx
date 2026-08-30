@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { categoryApi, productApi } from "../Services/api";
 import ProductCard from "../Components/ProductCard";
 import { useCart } from "../Context/CartContext";
-import Products from "../Data/Products";
 
 export default function Product() {
   const [products, setProducts] = useState([]);
@@ -13,32 +12,48 @@ export default function Product() {
   const { addToCart } = useCart();
 
   useEffect(() => {
-    // Use local product data with images
-    setProducts(Products || []);
+    let isMounted = true;
 
-    // Fetch categories if available, otherwise use default
-    categoryApi
-      .list()
-      .then((c) => setCategories(c || []))
-      .catch(() => {
-        // Use default categories if API fails
-        setCategories([
-          { id: 1, name: "Electronics" },
-          { id: 2, name: "Fashion" },
-          { id: 3, name: "Home & Living" },
-          { id: 4, name: "Sports" },
-          { id: 5, name: "Books" },
-          { id: 6, name: "Beauty" },
-          { id: 7, name: "Groceries" },
+    const fetchProducts = async () => {
+      setLoading(true);
+
+      try {
+        const [productResponse, categoryResponse] = await Promise.all([
+          productApi.list({
+            ...(search.trim() ? { search: search.trim() } : {}),
+            ...(category !== "all" ? { category_id: category } : {}),
+          }),
+          categoryApi.list(),
         ]);
-      })
-      .finally(() => setLoading(false));
-  }, []);
-  const filteredProducts = products.filter(
-    (product) =>
-      product.name.toLowerCase().includes(search.toLowerCase()) &&
-      (category === "all" || product.category_id === Number(category)),
-  );
+
+        if (!isMounted) return;
+
+        const normalizedProducts = Array.isArray(productResponse)
+          ? productResponse
+          : productResponse?.items || productResponse?.products || [];
+        const normalizedCategories = Array.isArray(categoryResponse)
+          ? categoryResponse
+          : categoryResponse?.items || categoryResponse?.categories || [];
+
+        setProducts(normalizedProducts);
+        setCategories(normalizedCategories);
+      } catch (error) {
+        if (!isMounted) return;
+        console.error("Failed to load products:", error);
+        setProducts([]);
+        setCategories([]);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchProducts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [search, category]);
+
   const handleAdd = async (product) => {
     try {
       await addToCart(product);
@@ -47,11 +62,12 @@ export default function Product() {
       alert(error.message);
     }
   };
+
   return (
     <main>
       <div className="page-heading">
         <h1>Products</h1>
-        <p>Products loaded directly from the ShopSphere backend.</p>
+        <p>Products loaded from the ShopSphere backend.</p>
       </div>
       <div className="filter-container">
         <input
@@ -73,7 +89,7 @@ export default function Product() {
         <div className="page-message">Loading products...</div>
       ) : (
         <div className="products-container">
-          {filteredProducts.map((product) => (
+          {products.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
@@ -82,7 +98,7 @@ export default function Product() {
           ))}
         </div>
       )}
-      {!loading && filteredProducts.length === 0 && (
+      {!loading && products.length === 0 && (
         <div className="page-message">sorry! no products match your search</div>
       )}
     </main>
