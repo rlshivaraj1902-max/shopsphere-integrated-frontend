@@ -5,11 +5,7 @@ export default function Home() {
       <section className="home-hero">
         <div>
           <p className="eyebrow">SHOPSPHERE</p>
-          <h1>Your React storefront, now connected to the real backend.</h1>
-          <p>
-            Browse backend products, use a server-side cart, checkout, and view
-            your orders.
-          </p>
+          <h1>welcome to shopsphere, Grab new hot deals.</h1>
           <Link className="hero-button" to="/Product">
             Shop Products →
           </Link>
