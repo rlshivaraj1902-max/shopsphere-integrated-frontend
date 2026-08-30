@@ -67,7 +67,8 @@ export default function Product() {
       await addToCart(product);
       setToast("Product added to cart");
     } catch (error) {
-      setToast(error.message || "Unable to add product to cart");
+      const message = error?.message || "Unable to add product to cart";
+      window.alert(message);
     }
   };
 

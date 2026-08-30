@@ -57,9 +57,9 @@ export default function ProductDetails() {
   const handleAdd = async () => {
     try {
       await addToCart(product);
-      alert("Product added to cart");
+      window.alert("Product added to cart");
     } catch (error) {
-      alert(error.message);
+      window.alert(error?.message || "Unable to add product to cart");
     }
   };
 
