@@ -23,6 +23,9 @@ export default function ProductDetails() {
       .catch(console.error);
   }, [id]);
   if (!product) return <div className="page-message">Loading product...</div>;
+  
+  const imageUrl = product.image || product.image_url || product.photo || product.photo_url;
+  
   const handleAdd = async () => {
     try {
       await addToCart(product);
@@ -33,8 +36,14 @@ export default function ProductDetails() {
   };
   return (
     <main className="product-details">
-      <div className="product-placeholder product-placeholder-large">
-        <span>{product.name?.slice(0, 1).toUpperCase()}</span>
+      <div className="product-image-container product-image-container-large">
+        {imageUrl ? (
+          <img src={imageUrl} alt={product.name} className="product-image product-image-large" />
+        ) : (
+          <div className="product-placeholder product-placeholder-large">
+            <span>{product.name?.slice(0, 1).toUpperCase()}</span>
+          </div>
+        )}
       </div>
       <div className="product-detail-content">
         <Link to="/Product">← Back to products</Link>
