@@ -285,10 +285,22 @@ body {
   gap: 20px;
 }
 
+.checkout-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkout-form-group label {
+  font-weight: 600;
+}
+
 .checkout input,
 .checkout textarea {
   padding: 12px;
   font-size: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
 }
 
 .checkout button {
@@ -298,10 +310,17 @@ body {
   color: white;
   border: none;
   cursor: pointer;
+  border-radius: 8px;
 }
 
 .checkout button:hover {
   background: orange;
+}
+
+.checkout-error {
+  color: #b42318;
+  font-weight: 600;
+  margin: 0;
 }
 .login-container {
   display: flex;

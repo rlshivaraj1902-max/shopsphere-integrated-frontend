@@ -117,7 +117,10 @@ export const orderApi = {
   get(id) {
     return request(`/orders/${id}`);
   },
-  checkout() {
-    return request("/orders/checkout", { method: "POST" });
+  checkout(payload = {}) {
+    return request("/orders/checkout", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 };
