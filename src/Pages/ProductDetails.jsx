@@ -1,26 +1,44 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { categoryApi, productApi } from "../Services/api";
+import { categoryApi } from "../Services/api";
 import { useCart } from "../Context/CartContext";
+import Products from "../Data/Products";
+
 export default function ProductDetails() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [categoryName, setCategoryName] = useState("");
   const { addToCart } = useCart();
+
   useEffect(() => {
-    productApi
-      .get(id)
-      .then((data) => {
-        setProduct(data);
-        return data;
-      })
-      .then((data) =>
-        categoryApi.list().then((categories) => {
-          const found = categories.find((item) => item.id === data.category_id);
+    // Get product from local data
+    const foundProduct = Products.find((p) => p.id === Number(id));
+    if (foundProduct) {
+      setProduct(foundProduct);
+
+      // Fetch category name
+      categoryApi
+        .list()
+        .then((categories) => {
+          const found = categories.find(
+            (item) => item.id === foundProduct.category_id,
+          );
           setCategoryName(found?.name || "");
-        }),
-      )
-      .catch(console.error);
+        })
+        .catch(() => {
+          // Use default category names if API fails
+          const defaultCategories = {
+            1: "Electronics",
+            2: "Fashion",
+            3: "Home & Living",
+            4: "Sports",
+            5: "Books",
+            6: "Beauty",
+            7: "Groceries",
+          };
+          setCategoryName(defaultCategories[foundProduct.category_id] || "");
+        });
+    }
   }, [id]);
   if (!product) return <div className="page-message">Loading product...</div>;
 

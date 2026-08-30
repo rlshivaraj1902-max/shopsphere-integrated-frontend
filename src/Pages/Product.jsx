@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { categoryApi, productApi } from "../Services/api";
 import ProductCard from "../Components/ProductCard";
 import { useCart } from "../Context/CartContext";
+import Products from "../Data/Products";
+
 export default function Product() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -9,13 +11,27 @@ export default function Product() {
   const [category, setCategory] = useState("all");
   const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
+
   useEffect(() => {
-    Promise.all([productApi.list({ limit: 100 }), categoryApi.list()])
-      .then(([p, c]) => {
-        setProducts(p || []);
-        setCategories(c || []);
+    // Use local product data with images
+    setProducts(Products || []);
+
+    // Fetch categories if available, otherwise use default
+    categoryApi
+      .list()
+      .then((c) => setCategories(c || []))
+      .catch(() => {
+        // Use default categories if API fails
+        setCategories([
+          { id: 1, name: "Electronics" },
+          { id: 2, name: "Fashion" },
+          { id: 3, name: "Home & Living" },
+          { id: 4, name: "Sports" },
+          { id: 5, name: "Books" },
+          { id: 6, name: "Beauty" },
+          { id: 7, name: "Groceries" },
+        ]);
       })
-      .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
   const filteredProducts = products.filter(
@@ -47,7 +63,7 @@ export default function Product() {
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="all">All Categories</option>
           {categories.map((item) => (
-            <option key={item.id} value={item.id}>
+            <option key={item.id} value={String(item.id)}>
               {item.name}
             </option>
           ))}
